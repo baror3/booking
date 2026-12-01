@@ -1,14 +1,15 @@
+import { Link } from "react-router-dom";
 import "./Navbar.css";
 
-export default function Navbar({ user, setCurrentPage, handleLogout }) {
+export default function Navbar({ user, handleLogout }) {
   return (
     <nav className="navbar">
-      <div className="navbar-logo" onClick={() => setCurrentPage("home")}>
-        Booking
-      </div>
+
+      <Link to="/" className="navbar-logo">Booking</Link>
+
       <div className="navbar-links">
-        <button onClick={() => setCurrentPage("home")} className="nav-btn">דף הבית</button>
-        <button onClick={() => setCurrentPage("hotels")} className="nav-btn">מלונות</button>
+
+        <Link to="/hotels" className="nav-btn">מלונות</Link>
 
         {user ? (
           <>
@@ -17,8 +18,9 @@ export default function Navbar({ user, setCurrentPage, handleLogout }) {
           </>
         ) : (
           <>
-            <button onClick={() => setCurrentPage("login")} className="btn-login">התחברות</button>
-            <button onClick={() => setCurrentPage("register")} className="btn-register">הרשמה</button>
+            <Link to="/login" className="btn-login">התחברות</Link>
+            <Link to="/register" className="btn-register">הרשמה</Link>
+
           </>
         )}
       </div>
