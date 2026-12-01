@@ -18,3 +18,4 @@ This file lists the external libraries and tools used in this project along with
 | Package / Tool | Description | License | Repository |
 | :--- | :--- | :--- | :--- |
 | **react** | JavaScript library for building user interfaces | MIT | https://github.com |
+| **react-router-dom** | Declarative routing for React web applications | MIT | https://github.com |

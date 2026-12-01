@@ -1,4 +1,6 @@
+import { BrowserRouter, Routes, Route, useNavigate } from "react-router-dom";
 import { useState, useEffect } from "react";
+import "./App.css";
 import Navbar from "./components/Navbar/Navbar";
 import HomePage from "./Pages/HomePage/HomePage";
 import HotelsPage from "./Pages/HotelsPage/HotelsPage";
@@ -10,8 +12,8 @@ import RegisterForm from "./components/RegisterForm/RegisterForm";
 
 const API_URL = "http://localhost:3000/api";
 
-export default function App() {
-  const [currentPage, setCurrentPage] = useState("home");
+function App() {
+  const navigate = useNavigate();
   const [hotels, setHotels] = useState([]);
   const [selectedHotel, setSelectedHotel] = useState(null);
   const [hotelRooms, setHotelRooms] = useState([]);
@@ -39,17 +41,17 @@ export default function App() {
     localStorage.setItem("user", JSON.stringify(userData));
     setErrorMsg("");
     if (redirectAfterLogin) {
-      setCurrentPage(redirectAfterLogin);
+      navigate(redirectAfterLogin);
       setRedirectAfterLogin(null);
     } else {
-      setCurrentPage("home");
+      navigate("/");
     }
   };
 
   const handleLogout = () => {
     setUser(null);
     localStorage.removeItem("user");
-    setCurrentPage("home");
+    navigate("/");
   };
 
   // לחיצה על מעבר לפרטי מלון ושליפת החדרים שלו מהשרת
@@ -59,7 +61,7 @@ export default function App() {
       const res = await fetch(`${API_URL}/hotels/${hotel.id}/rooms`);
       const rooms = await res.json();
       setHotelRooms(rooms);
-      setCurrentPage("hotel-details");
+      navigate(`/hotels/${hotel.id}`);
     } catch (err) {
       console.error("שגיאה בשליפת חדרים למלון:", err);
     }
@@ -69,54 +71,41 @@ export default function App() {
   const handleBookingClick = (room) => {
     setSelectedRoom(room);
     if (!user) {
-      setRedirectAfterLogin("booking");
-      setCurrentPage("login");
+      setRedirectAfterLogin("/booking");
+      navigate("/login");
     } else {
-      setCurrentPage("booking");
+      navigate("/booking");
     }
   };
 
   return (
-    <div dir="rtl" style={{ fontFamily: "Arial, sans-serif", margin: 0 }}>
+    <div dir="rtl" className="app-container">
+
       {/* סרגל כלים עליון */}
-      <Navbar user={user} setCurrentPage={setCurrentPage} handleLogout={handleLogout} />
+      <Navbar user={user} handleLogout={handleLogout} />
 
       {/* תצוגת העמודים */}
-      <main style={{ padding: "2rem" }}>
-        {currentPage === "home" && <HomePage setCurrentPage={setCurrentPage} />}
+      <main className="app-main">
 
-        {currentPage === "hotels" && (
-          <HotelsPage hotels={hotels} handleSelectHotel={handleSelectHotel} />
-        )}
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/hotels" element={<HotelsPage hotels={hotels} handleSelectHotel={handleSelectHotel} />} />
+          <Route path="/hotels/:id" element={<HotelDetailsPage selectedHotel={selectedHotel} hotelRooms={hotelRooms} setSelectedRoom={setSelectedRoom} />} />
+          <Route path="/rooms/:id" element={<RoomDetailsPage selectedRoom={selectedRoom} handleBookingClick={handleBookingClick} />} />
+          <Route path="/booking" element={<BookingPage room={selectedRoom} hotelId={selectedHotel?.id} user={user} onBack={() => navigate("/hotels")} />} />
+          <Route path="/login" element={<LoginForm onLoginSuccess={handleLoginSuccess} switchToRegister={() => navigate("/register")} errorMsg={errorMsg} setErrorMsg={setErrorMsg} />} />
+          <Route path="/register" element={<RegisterForm onRegisterSuccess={() => navigate("/login")} switchToLogin={() => navigate("/login")} errorMsg={errorMsg} setErrorMsg={setErrorMsg} />} />
+        </Routes>
 
-        {currentPage === "hotel-details" && (
-          <HotelDetailsPage
-            selectedHotel={selectedHotel}
-            hotelRooms={hotelRooms}
-            setSelectedRoom={setSelectedRoom}
-            setCurrentPage={setCurrentPage}
-          />
-        )}
-
-        {currentPage === "room-details" && (
-          <RoomDetailsPage
-            selectedRoom={selectedRoom}
-            handleBookingClick={handleBookingClick}
-          />
-        )}
-
-        {currentPage === "booking" && (
-          <BookingPage room={selectedRoom} hotelId={selectedHotel?.id} user={user} onBack={() => setCurrentPage("hotels")} />
-        )}
-
-        {currentPage === "login" && (
-          <LoginForm onLoginSuccess={handleLoginSuccess} switchToRegister={() => setCurrentPage("register")} errorMsg={errorMsg} setErrorMsg={setErrorMsg} />
-        )}
-
-        {currentPage === "register" && (
-          <RegisterForm onRegisterSuccess={() => setCurrentPage("login")} switchToLogin={() => setCurrentPage("login")} errorMsg={errorMsg} setErrorMsg={setErrorMsg} />
-        )}
       </main>
     </div>
+  );
+}
+
+export default function RootApp() {
+  return (
+    <BrowserRouter>
+      <App />
+    </BrowserRouter>
   );
 }

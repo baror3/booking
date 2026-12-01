@@ -1,11 +1,12 @@
+import { useNavigate } from "react-router-dom";
 import "./HotelDetailsPage.css";
 
 export default function HotelDetailsPage({
   selectedHotel,
   hotelRooms,
   setSelectedRoom,
-  setCurrentPage,
 }) {
+  const navigate = useNavigate();
   return (
     <div>
       <h2>פרטי המלון: {selectedHotel?.name}</h2>
@@ -27,7 +28,7 @@ export default function HotelDetailsPage({
             <button
               onClick={() => {
                 setSelectedRoom(room);
-                setCurrentPage("room-details");
+                navigate(`/rooms/${room.id}`);
               }}
               className="room-details-btn"
             >
