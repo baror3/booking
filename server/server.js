@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import dotenv from 'dotenv';
+import logger from './logger.js';
 
 dotenv.config();
 
@@ -19,13 +20,8 @@ app.use(express.json());
 // ==========================================
 let counter = 0;
 app.use((req, res, next) => {
-    console.log(req.method, req.url);
-    next();
-});
-
-app.use((req, res, next) => {
     counter++;
-    console.log(`Counter: ${counter}`);
+    logger.http(`Request #${counter}: ${req.method} ${req.url}`);
     next();
 });
 
@@ -35,9 +31,9 @@ const asyncHandler = (fn) => (req, res, next) => {
 
 // API כללי לבדיקה - נתיב השורש הראשי
 app.get("/", (req, res) => {
-    res.json({ 
-        message: "השרת פעיל ועובד בהצלחה!", 
-        status: "success" 
+    res.json({
+        message: "השרת פעיל ועובד בהצלחה!",
+        status: "success"
     });
 });
 
@@ -53,6 +49,7 @@ app.post("/api/signup", asyncHandler(async (req, res) => {
         username = validated.username;
         password = validated.password;
     } catch (err) {
+        logger.warn(`Signup validation failed: ${err.message}`);
         return res.status(400).json({ error: err.message });
     }
 
@@ -62,6 +59,7 @@ app.post("/api/signup", asyncHandler(async (req, res) => {
     });
 
     if (existingUser) {
+        logger.warn(`Signup failed: username '${username}' already exists`);
         return res.status(409).json({ error: "שם המשתמש כבר קיים במערכת" });
     }
 
@@ -73,6 +71,8 @@ app.post("/api/signup", asyncHandler(async (req, res) => {
             password: hashedPassword,
         }
     });
+
+    logger.info(`New user registered: ${newUser.username} (ID: ${newUser.id})`);
 
     const token = createToken(newUser);
     res.status(201).json({
@@ -88,19 +88,23 @@ app.post("/api/login", asyncHandler(async (req, res) => {
 
     const user = await prisma.user.findUnique({
         where: { username },
-        include: { 
-            bookings: true 
+        include: {
+            bookings: true
         }
     });
 
     if (!user) {
+        logger.warn(`Failed login attempt: user '${username}' not found`);
         return res.status(400).json({ error: "שם משתמש או סיסמה שגויים" });
     }
 
     const isMatch = await comparePassword(password, user.password);
     if (!isMatch) {
+        logger.warn(`Failed login attempt: wrong password for user '${username}'`);
         return res.status(400).json({ error: "שם משתמש או סיסמה שגויים" });
     }
+
+    logger.info(`User logged in: ${user.username} (ID: ${user.id})`);
 
     const token = createToken(user);
     res.json({
@@ -108,7 +112,7 @@ app.post("/api/login", asyncHandler(async (req, res) => {
         token,
         userId: user.id,
         username: user.username,
-        bookings: user.bookings 
+        bookings: user.bookings
     });
 }));
 
@@ -117,13 +121,8 @@ app.post("/api/login", asyncHandler(async (req, res) => {
 // ==========================================
 
 app.get("/api/hotels", asyncHandler(async (req, res) => {
-    try {
-        const hotels = await prisma.hotel.findMany();
-        res.json(hotels);
-    } catch (err) {
-        console.error("שגיאה אמיתית בשליפת מלונות:", err);
-        throw err;
-    }
+    const hotels = await prisma.hotel.findMany();
+    res.json(hotels);
 }));
 
 // ==========================================
@@ -158,15 +157,16 @@ app.get("/api/hotels/:hotelId/rooms", asyncHandler(async (req, res) => {
 
 app.get("/api/orders/user/:userId", auth, asyncHandler(async (req, res) => {
     const userId = Number(req.params.userId);
-    
+
     if (req.userId !== userId && req.userRole !== 'admin') {
+        logger.warn(`Unauthorized access attempt: user ${req.userId} tried to view orders of user ${userId}`);
         return res.status(403).json({ error: "אין לך הרשאה לצפות בהזמנות אלו" });
     }
 
     const userOrders = await prisma.order.findMany({
         where: { userId }
     });
-    
+
     if (userOrders.length === 0) {
         return res.status(404).json({ message: "לא נמצאו הזמנות עבור משתמש זה" });
     }
@@ -184,6 +184,7 @@ app.post("/api/orders", auth, asyncHandler(async (req, res) => {
     const room = await prisma.room.findUnique({
         where: { id: Number(roomId) }
     });
+
     if (!room || room.hotelId !== Number(hotelId)) {
         return res.status(404).json({ error: "החדר לא קיים במלון הנבחר" });
     }
@@ -192,7 +193,7 @@ app.post("/api/orders", auth, asyncHandler(async (req, res) => {
     const end = new Date(endDate);
     const now = new Date();
     now.setHours(0, 0, 0, 0);
-    start.setHours(0, 0, 0, 0); 
+    start.setHours(0, 0, 0, 0);
 
     if (isNaN(start.getTime()) || isNaN(end.getTime())) {
         return res.status(400).json({ error: "פורמט תאריך לא תואם" });
@@ -215,6 +216,7 @@ app.post("/api/orders", auth, asyncHandler(async (req, res) => {
     });
 
     if (isRoomTaken) {
+        logger.warn(`Booking conflict: room ${roomId} is already taken for ${startDate} - ${endDate}`);
         return res.status(400).json({ error: "החדר לא פנוי בתאריכים המבוקשים" });
     }
 
@@ -227,6 +229,8 @@ app.post("/api/orders", auth, asyncHandler(async (req, res) => {
             totalPrice: Number(room.price)
         }
     });
+
+    logger.info(`New booking created: Order #${newOrder.id} by user ${userId} for room ${roomId}`);
 
     res.status(201).json({
         message: "ההזמנה בוצעה בהצלחה!",
@@ -243,6 +247,7 @@ app.delete("/api/orders/:id", auth, asyncHandler(async (req, res) => {
     }
 
     if (order.userId !== req.userId && req.userRole !== 'admin') {
+        logger.warn(`Unauthorized delete attempt: user ${req.userId} tried to delete order #${id}`);
         return res.status(403).json({ error: "אין לך הרשאה למחוק הזמנה זו" });
     }
 
@@ -250,16 +255,18 @@ app.delete("/api/orders/:id", auth, asyncHandler(async (req, res) => {
         where: { id }
     });
 
+    logger.info(`Booking cancelled: Order #${id} deleted by user ${req.userId}`);
+
     res.json({ message: `הזמנה מספר ${id} בוטלה בהצלחה` });
 }));
 
 // מידלוור גלובלי לטיפול בשגיאות
 app.use((err, req, res, next) => {
-    console.error("❌ שגיאה בשרת:", err.stack);
+    logger.error(`Unhandled Error on ${req.method} ${req.url}: ${err.message}`, { stack: err.stack });
     res.status(500).json({ error: 'משהו השתבש, נסה שוב מאוחר יותר' });
 });
 
 // סגירה תקינה של השרת
 app.listen(3000, () => {
-    console.log("Server running on http://localhost:3000");
+    logger.info("Server running on http://localhost:3000");
 });
