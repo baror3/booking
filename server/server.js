@@ -21,7 +21,14 @@ app.use(express.json());
 let counter = 0;
 app.use((req, res, next) => {
     counter++;
-    logger.http(`Request #${counter}: ${req.method} ${req.url}`);
+    const currentRequest = counter;
+    const start = Date.now();
+
+    res.on('finish', () => {
+        const duration = Date.now() - start;
+        logger.http(`Request #${currentRequest}: ${req.method} ${req.path} - Status: ${res.statusCode} (${duration}ms)`);
+    });
+    
     next();
 });
 
@@ -36,7 +43,6 @@ app.get("/", (req, res) => {
         status: "success"
     });
 });
-
 
 // ==========================================
 // נתיבי אוטנטיקציה (הרשמה והתחברות)
