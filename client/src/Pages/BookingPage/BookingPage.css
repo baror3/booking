@@ -43,6 +43,8 @@
   border-radius: 4px;
   cursor: pointer;
   font-weight: bold;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
 }
 
 .booking-back-btn {
@@ -52,4 +54,19 @@
   color: blue;
   cursor: pointer;
   text-decoration: underline;
+}
+
+.booking-submit-btn:hover {
+  background: rgb(0, 97, 0);
+}
+
+.booking-info-user {
+  margin-bottom: 0.5rem;
+  margin-top: 1.2rem;
+}
+
+.booking-info-room {
+  margin-bottom: 1.5rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid #eaeaea; /* קו הפרדה עדין - אופציונלי, נראה סופר מקצועי */
 }

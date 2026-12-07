@@ -8,9 +8,12 @@ const API_URL = "http://localhost:3000/api";
 export default function LoginForm({ onLoginSuccess, switchToRegister, errorMsg, setErrorMsg }) {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (isLoading) return; // מונע שליחה כפולה בזמן המתנה
+    setIsLoading(true);
     setErrorMsg("");
     try {
       const res = await fetch(`${API_URL}/login`, {
@@ -48,8 +51,8 @@ export default function LoginForm({ onLoginSuccess, switchToRegister, errorMsg, 
           required
           className="auth-input"
         />
-        <button type="submit" className="login-submit-btn">
-          התחבר
+        <button type="submit" className="login-submit-btn" disabled={isLoading}>
+          {isLoading ? "מתחבר..." : "התחבר"}
         </button>
       </form>
       <p className="auth-switch-text">

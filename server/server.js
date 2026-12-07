@@ -45,7 +45,7 @@ app.get("/", (req, res) => {
 });
 
 // ==========================================
-// נתיבי אוטנטיקציה (הרשמה והתחברות)
+// נתיבי אוטנטיקציה (הרשמה, התחברות והתנתקות)
 // ==========================================
 
 app.post("/api/signup", asyncHandler(async (req, res) => {
@@ -121,6 +121,12 @@ app.post("/api/login", asyncHandler(async (req, res) => {
         bookings: user.bookings
     });
 }));
+
+app.post("/api/logout", authenticateToken, (req, res) => {
+    logger.info(`User logged out successfully (User ID: ${req.user.id})`);
+    res.status(200).json({ message: "התנתקת בהצלחה!" });
+});
+
 
 // ==========================================
 // נתיבי מלונות (Hotels Routes)

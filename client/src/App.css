@@ -6,3 +6,15 @@
 .app-main {
   padding: 2rem;
 }
+
+.logout-toast {
+  background-color: #e6f4ea;
+  color: #1e7e34;
+  border: 1px solid #b7e1cd;
+  padding: 0.75rem 1.2rem;
+  border-radius: 6px;
+  text-align: center;
+  margin: 1rem auto;
+  max-width: 400px;
+  font-weight: 500;
+}
