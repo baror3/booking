@@ -1,5 +1,10 @@
 import winston from 'winston';
 
+winston.addColors({
+  http: 'magenta',
+});
+
+
 const logger = winston.createLogger({
   level: 'http',
   format: winston.format.combine(
