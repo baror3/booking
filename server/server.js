@@ -28,7 +28,7 @@ app.use((req, res, next) => {
         const duration = Date.now() - start;
         logger.http(`Request #${currentRequest}: ${req.method} ${req.path} - Status: ${res.statusCode} (${duration}ms)`);
     });
-    
+
     next();
 });
 
@@ -65,7 +65,7 @@ app.post("/api/signup", asyncHandler(async (req, res) => {
     });
 
     if (existingUser) {
-        logger.warn(`Signup failed: username '${username}' already exists`);
+        logger.warn("Signup failed: username already exists");
         return res.status(409).json({ error: "שם המשתמש כבר קיים במערכת" });
     }
 
@@ -78,7 +78,7 @@ app.post("/api/signup", asyncHandler(async (req, res) => {
         }
     });
 
-    logger.info(`New user registered: ${newUser.username} (ID: ${newUser.id})`);
+    logger.info(`New user registered successfully (User ID: ${newUser.id})`);
 
     const token = createToken(newUser);
     res.status(201).json({
@@ -100,17 +100,17 @@ app.post("/api/login", asyncHandler(async (req, res) => {
     });
 
     if (!user) {
-        logger.warn(`Failed login attempt: user '${username}' not found`);
+        logger.warn(`Failed login attempt: user not found`);
         return res.status(400).json({ error: "שם משתמש או סיסמה שגויים" });
     }
 
     const isMatch = await comparePassword(password, user.password);
     if (!isMatch) {
-        logger.warn(`Failed login attempt: wrong password for user '${username}'`);
+        logger.warn(`Failed login attempt: wrong password (User ID: ${user.id})`);
         return res.status(400).json({ error: "שם משתמש או סיסמה שגויים" });
     }
 
-    logger.info(`User logged in: ${user.username} (ID: ${user.id})`);
+    logger.info(`User logged in successfully (User ID: ${user.id})`);
 
     const token = createToken(user);
     res.json({
