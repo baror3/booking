@@ -43,8 +43,8 @@ export default function BookingPage({ room, hotelId, user, onBack }) {
   return (
     <div className="booking-container">
       <h2>טופס ביצוע הזמנה</h2>
-      <p><strong>משתמש מזמין:</strong> {user?.username}</p>
-      <p><strong>חדר מבוקש:</strong> {room?.name} (מחיר ללילה: {room?.price} ₪)</p>
+      <p className="booking-info-user"><strong>משתמש מזמין:</strong> {user?.username}</p>
+      <p className="booking-info-room"><strong>חדר מבוקש:</strong> {room?.name} (מחיר ללילה: {room?.price} ₪)</p>
 
       {error && <div className="booking-error">{error}</div>}
       {message && <div className="booking-success">{message}</div>}
