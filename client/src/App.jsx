@@ -19,6 +19,7 @@ function App() {
   const [hotelRooms, setHotelRooms] = useState([]);
   const [selectedRoom, setSelectedRoom] = useState(null);
   const [errorMsg, setErrorMsg] = useState("");
+  const [successMsg, setSuccessMsg] = useState("");
 
   // ניהול משתמש מחובר וטוקן
   const [user, setUser] = useState(() => {
@@ -48,10 +49,25 @@ function App() {
     }
   };
 
-  const handleLogout = () => {
-    setUser(null);
-    localStorage.removeItem("user");
-    navigate("/");
+  const handleLogout = async () => {
+    try {
+      if (user?.token) {
+        await fetch(`${API_URL}/logout`, {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${user.token}`
+          }
+        });
+      }
+    } catch (err) {
+      console.error("שגיאה בדיווח התנתקות לשרת:", err);
+    } finally {
+      setUser(null);
+      localStorage.removeItem("user");
+      setSuccessMsg("התנתקת בהצלחה!");
+      navigate("/");
+      setTimeout(() => setSuccessMsg(""), 3000);
+    }
   };
 
   // לחיצה על מעבר לפרטי מלון ושליפת החדרים שלו מהשרת
@@ -83,6 +99,12 @@ function App() {
 
       {/* סרגל כלים עליון */}
       <Navbar user={user} handleLogout={handleLogout} />
+      
+      {successMsg && (
+        <div className="logout-toast">
+          {successMsg}
+        </div>
+      )}
 
       {/* תצוגת העמודים */}
       <main className="app-main">
