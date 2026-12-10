@@ -1,0 +1,109 @@
+.my-bookings-container {
+  max-width: 800px;
+  margin: 2rem auto;
+  padding: 0 1.5rem;
+}
+
+.my-bookings-container h2 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  color: #333;
+}
+
+.bookings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2rem;
+}
+
+.booking-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 8px;
+  padding: 1.2rem 1.5rem;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+.booking-card-info h3 {
+  margin: 0 0 0.5rem 0;
+  color: #4f6bd1;
+}
+
+.booking-card-info p {
+  margin: 0.3rem 0;
+  color: #444;
+}
+
+.btn-cancel-booking {
+  background: #c55755;
+  color: #fff;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 6px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-cancel-booking:hover {
+  background: #c62828;
+}
+
+.bookings-status {
+  text-align: center;
+  color: #666;
+  margin-top: 2rem;
+}
+
+.bookings-error {
+  background: #fdecea;
+  color: #c62828;
+  padding: 0.75rem;
+  border-radius: 6px;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.bookings-success {
+  background: #e6f4ea;
+  color: #1e7e34;
+  padding: 0.75rem;
+  border-radius: 6px;
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.bookings-section {
+  margin-bottom: 2.5rem;
+}
+
+.section-title {
+  font-size: 1.2rem;
+  color: #333;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #6783de;
+  padding-bottom: 0.4rem;
+  display: inline-block;
+}
+
+.bookings-empty-sub {
+  color: #777;
+  font-size: 0.95rem;
+}
+
+.past-card {
+  background: #f9f9f9;
+  opacity: 0.85;
+}
+
+.past-badge {
+  background: #e0e0e0;
+  color: #555;
+  padding: 0.4rem 0.9rem;
+  border-radius: 20px;
+  font-size: 0.9rem;
+  font-weight: bold;
+}
