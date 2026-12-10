@@ -48,7 +48,7 @@ export default function MyBookingsPage({ user }) {
       if (!res.ok) throw new Error(data.error || "שגיאה בביטול ההזמנה");
 
       setBookings((prev) => prev.filter((b) => b.id !== bookingId));
-      setSuccessMsg(data.message || "ההזמנה בוטלה בהצלחה!");
+      setSuccessMsg("ההזמנה בוטלה בהצלחה!");
       setTimeout(() => setSuccessMsg(""), 3000);
     } catch (err) {
       setErrorMsg(err.message);
