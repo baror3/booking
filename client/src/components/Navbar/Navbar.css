@@ -79,7 +79,8 @@
 }
 
 .btn-register:hover {
-  background: #e5a800; /* גוון צהוב-זהב מעט כהה יותר בריחוף */
+  background: #e5a800;
+  /* גוון צהוב-זהב מעט כהה יותר בריחוף */
 }
 
 /* עיצוב תואם גם לכפתור התנתק */
@@ -100,4 +101,148 @@
 
 a {
   text-decoration: none;
+}
+
+.user-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+.user-greeting {
+  background: rgba(255, 255, 255, 0.15);
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  padding: 0.5rem 1.1rem;
+  border-radius: 20px;
+  font-weight: bold;
+  cursor: pointer;
+  display: inline-block;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.user-greeting:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  top: 100%;
+  right: 0;
+  background-color: #fff;
+  min-width: 190px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  padding: 0.4rem 0;
+  z-index: 1000;
+  margin-top: 0.3rem;
+}
+
+/* גשר בלתי נראה כדי שהתפריט לא ייסגר כשהעכבר זז מהכפתור לרשימה */
+.user-dropdown::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 10px;
+}
+
+.user-dropdown:hover .dropdown-content {
+  display: block;
+}
+
+.dropdown-item {
+  display: block;
+  padding: 0.75rem 1.2rem;
+  color: #333;
+  font-weight: 500;
+  text-align: right;
+  transition: background 0.2s ease;
+}
+
+.dropdown-item:hover {
+  background-color: #f2f4ff;
+  color: #4f6bd1;
+}
+
+.user-dropdown {
+  position: relative;
+  display: inline-block;
+}
+
+/* עיצוב זהה לכפתור "הרשמה" הצהוב */
+.user-greeting {
+  background: #febb02;
+  color: #000;
+  font-weight: bold;
+  padding: 0.6rem 1.4rem;
+  border-radius: 20px;
+  cursor: pointer;
+  display: inline-block;
+  white-space: nowrap;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+  transition: background 0.2s ease;
+}
+
+.user-greeting:hover {
+  background: #febb02;
+}
+
+.dropdown-content {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background-color: #fff;
+  min-width: 190px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  padding: 0.4rem 0;
+  z-index: 1000;
+  margin-top: 0.3rem;
+}
+
+/* גשר בלתי נראה כדי שהתפריט לא ייסגר כשהעכבר זז מהכפתור לתפריט */
+.user-dropdown::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 10px;
+}
+
+.user-dropdown:hover .dropdown-content {
+  display: block;
+}
+
+.dropdown-item {
+  display: block;
+  width: 100%;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  font-size: 0.95rem;
+  padding: 0.75rem 1.2rem;
+  color: #333;
+  font-weight: 500;
+  text-align: right;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.dropdown-item:hover {
+  background-color: #f2f4ff;
+  color: #4f6bd1;
+}
+
+.dropdown-logout {
+  border-top: 1px solid #eee;
+  color: #d32f2f;
+}
+
+.dropdown-logout:hover {
+  background-color: #fdecea;
+  color: #b71c1c;
 }

@@ -122,11 +122,10 @@ app.post("/api/login", asyncHandler(async (req, res) => {
     });
 }));
 
-app.post("/api/logout", authenticateToken, (req, res) => {
-    logger.info(`User logged out successfully (User ID: ${req.user.id})`);
+app.post("/api/logout", auth, (req, res) => {
+    logger.info(`User logged out successfully (User ID: ${req.userId})`);
     res.status(200).json({ message: "התנתקת בהצלחה!" });
 });
-
 
 // ==========================================
 // נתיבי מלונות (Hotels Routes)
@@ -175,8 +174,18 @@ app.get("/api/orders/user/:userId", auth, asyncHandler(async (req, res) => {
         return res.status(403).json({ error: "אין לך הרשאה לצפות בהזמנות אלו" });
     }
 
-    const userOrders = await prisma.order.findMany({
-        where: { userId }
+    const userOrders = await prisma.booking.findMany({
+        where: { userId },
+        include: {
+            room: {
+                include: {
+                    hotel: true
+                }
+            }
+        },
+        orderBy: {
+            startDate: 'asc'
+        }
     });
 
     if (userOrders.length === 0) {

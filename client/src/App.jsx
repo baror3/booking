@@ -9,6 +9,7 @@ import RoomDetailsPage from "./Pages/RoomDetailsPage/RoomDetailsPage";
 import BookingPage from "./Pages/BookingPage/BookingPage";
 import LoginForm from "./components/LoginForm/LoginForm";
 import RegisterForm from "./components/RegisterForm/RegisterForm";
+import MyBookingsPage from "./Pages/MyBookingsPage/MyBookingsPage";
 
 const API_URL = "http://localhost:3000/api";
 
@@ -117,6 +118,7 @@ function App() {
           <Route path="/booking" element={<BookingPage room={selectedRoom} hotelId={selectedHotel?.id} user={user} onBack={() => navigate("/hotels")} />} />
           <Route path="/login" element={<LoginForm onLoginSuccess={handleLoginSuccess} switchToRegister={() => navigate("/register")} errorMsg={errorMsg} setErrorMsg={setErrorMsg} />} />
           <Route path="/register" element={<RegisterForm onRegisterSuccess={() => navigate("/login")} switchToLogin={() => navigate("/login")} errorMsg={errorMsg} setErrorMsg={setErrorMsg} />} />
+          <Route path="/my-bookings" element={<MyBookingsPage user={user} />} />
         </Routes>
 
       </main>
