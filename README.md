@@ -43,6 +43,7 @@ Generate the Prisma client, sync the database schema, and start the server:
 ```bash
 npx prisma generate
 npx prisma db push
+node prisma/seed.js
 node server.js
 ```
 
