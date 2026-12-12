@@ -1,6 +1,6 @@
 // קומפוננטת התחברות מדברת עם השרת (/api/login)
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import "./LoginForm.css";
 
 const API_URL = "http://localhost:3000/api";
@@ -9,6 +9,10 @@ export default function LoginForm({ onLoginSuccess, switchToRegister, errorMsg, 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    setErrorMsg("");
+  }, [setErrorMsg]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -27,6 +31,9 @@ export default function LoginForm({ onLoginSuccess, switchToRegister, errorMsg, 
       onLoginSuccess({ userId: data.userId, username: data.username, token: data.token });
     } catch (err) {
       setErrorMsg(err.message);
+      setPassword("");
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -39,7 +46,10 @@ export default function LoginForm({ onLoginSuccess, switchToRegister, errorMsg, 
           type="text"
           placeholder="שם משתמש"
           value={username}
-          onChange={(e) => setUsername(e.target.value)}
+          onChange={(e) => {
+            setUsername(e.target.value);
+            if (errorMsg) setErrorMsg("");
+          }}
           required
           className="auth-input"
         />
@@ -47,7 +57,10 @@ export default function LoginForm({ onLoginSuccess, switchToRegister, errorMsg, 
           type="password"
           placeholder="סיסמה"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => {
+            setPassword(e.target.value);
+            if (errorMsg) setErrorMsg("");
+          }}
           required
           className="auth-input"
         />
